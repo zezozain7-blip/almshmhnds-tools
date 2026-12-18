@@ -161,8 +161,24 @@ textarea.ocr{width:100%;min-height:170px;border:1.5px solid var(--line);border-r
 footer{text-align:center;color:var(--muted);padding:28px 16px 40px;font-size:14px}
 footer a{color:var(--blue);font-weight:800}
 .hidden{display:none!important}
+
+/* ---------- models / ONNX additions ---------- */
+.model-chip{margin:14px 0 0;padding:11px 13px;border:1px solid var(--line);border-radius:12px;
+  background:var(--chip);font-size:12.5px;line-height:1.8;color:var(--muted)}
+.model-chip a{color:var(--blue);font-weight:700;text-decoration:none}
+.model-chip b{color:var(--ink)}
+.models{margin:16px 0 6px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card);box-shadow:var(--shadow)}
+.models table{width:100%;border-collapse:collapse;font-size:13.5px}
+.models th,.models td{padding:11px 10px;text-align:right;border-bottom:1px solid var(--line);vertical-align:top}
+.models th{background:var(--chip);font-weight:800;color:var(--ink);font-size:13px}
+.models tr:last-child td{border-bottom:0}
+.models a{color:var(--blue);font-weight:700;text-decoration:none}
+.models .size{white-space:nowrap;color:var(--muted)}
+@media(max-width:600px){.models{overflow-x:auto}.models table{min-width:540px}}
+.note-ai{margin:10px 2px 0;color:var(--muted);font-size:13.5px}
 </style>
 </head>
+<body>
 <body>
 
 <header class="hero">
@@ -173,6 +189,7 @@ footer a{color:var(--blue);font-weight:800}
     <span>مجاني بالكامل</span>
     <span>بدون تسجيل</span>
     <span>صورك لا تغادر جهازك</span>
+    <span>موديلات <b>ONNX</b> مفتوحة المصدر</span>
   </div>
 </header>
 
@@ -236,6 +253,7 @@ footer a{color:var(--blue);font-weight:800}
           </button>
           <button class="btn btn-ghost hidden" id="extraBtn" type="button"></button>
         </div>
+        <div class="model-chip" id="modelInfo">جارٍ تجهيز معلومات الموديل…</div>
         <div class="privacy">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <p><b>خصوصيتك محفوظة:</b> كل المعالجة تتم داخل متصفحك على جهازك. لا تُرفع صورك إلى أي خادم ولا تُحفظ عندنا.</p>
@@ -243,6 +261,22 @@ footer a{color:var(--blue);font-weight:800}
       </aside>
     </div>
   </section>
+
+  <h2 class="sec">الموديلات المستخدمة وتراخيصها</h2>
+  <p class="secsub">كل موديل يعمل داخل متصفحك (ONNX Runtime Web) ويُحمَّل عند أول استخدام للأداة فقط. كل التراخيص أدناه تسمح بالاستخدام التجاري.</p>
+  <div class="models">
+    <table>
+      <thead><tr><th>الأداة</th><th>الموديل</th><th>الحجم</th><th>الترخيص</th></tr></thead>
+      <tbody>
+        <tr><td>إزالة الخلفية / الصور الشخصية</td><td>IS-Net general (int8)</td><td class="size">44 ميجا</td><td><a href="https://huggingface.co/xrds/isnet-general-onnx-int8" target="_blank" rel="noopener">MIT</a></td></tr>
+        <tr><td>مسح العناصر</td><td>MI-GAN inpainting</td><td class="size">28 ميجا</td><td><a href="https://github.com/dvlab-research/MIGAN" target="_blank" rel="noopener">Apache-2.0</a></td></tr>
+        <tr><td>التكبير والتحسين</td><td>Real-ESRGAN x4v3</td><td class="size">4.9 ميجا</td><td><a href="https://github.com/xinntao/Real-ESRGAN/blob/master/LICENSE" target="_blank" rel="noopener">BSD-3-Clause</a></td></tr>
+        <tr><td>تلوين الصور</td><td>Mini U-Net Colorizer</td><td class="size">16 ميجا</td><td><a href="https://huggingface.co/User-2468/mini-unet-colorizer" target="_blank" rel="noopener">Apache-2.0</a></td></tr>
+        <tr><td>استخراج النص</td><td>Tesseract.js</td><td class="size">حسب اللغة</td><td><a href="https://github.com/naptha/tesseract.js/blob/master/LICENSE" target="_blank" rel="noopener">Apache-2.0</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note-ai">المعالجة كلها على جهازك: لا تُرفع الصور إلى أي سيرفر. أول استخدام لأداة يعتمد على سرعة الإنترنت لديك — بعدها يُحفظ الموديل في المتصفح ويعمل بسرعة.</p>
 
   <h2 class="sec">أسئلة شائعة</h2>
   <p class="secsub">كل ما تحتاج معرفته قبل الاستخدام.</p>
@@ -278,19 +312,22 @@ function cloneCanvas(src){const c=mkCanvas(src.width,src.height);c.getContext("2
 function scaled(src,maxDim){const s=Math.min(1,maxDim/Math.max(src.width,src.height));
   if(s>=1)return cloneCanvas(src);const c=mkCanvas(src.width*s,src.height*s);
   const x=c.getContext("2d");x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";x.drawImage(src,0,0,c.width,c.height);return c;}
+function resized(src,w,h){const c=mkCanvas(w,h);const x=c.getContext("2d");
+  x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";x.drawImage(src,0,0,c.width,c.height);return c;}
 const nextFrame=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,10)));
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement("script");
   s.src=src;s.onload=res;s.onerror=()=>rej(new Error("script"));document.head.appendChild(s);});}
+const fmtMB=b=>(b/1048576).toFixed(b>=10485760?0:1)+" ميجا";
 
 const stage=$("#stage"),origImg=$("#origImg"),resImg=$("#resImg"),resWrap=$("#resWrap"),
   cmp=$("#cmp"),divider=$("#divider"),statusEl=$("#status"),bar=$("#bar"),barFill=$("#barFill"),
-  runBtn=$("#runBtn"),dlBtn=$("#dlBtn"),extraBtn=$("#extraBtn"),controlsEl=$("#controls");
+  runBtn=$("#runBtn"),dlBtn=$("#dlBtn"),extraBtn=$("#extraBtn"),controlsEl=$("#controls"),modelInfoEl=$("#modelInfo");
 
 let tool="bg", srcCanvas=null, srcName="image", resultCanvas=null, extraCanvas=null, ocrResult="";
-const opts={}; // per-tool option values, filled by controls
+const opts={};
 
 function setStatus(msg,type){statusEl.textContent=msg||"";statusEl.className="status"+(msg?" show "+(type||"info"):"");}
-function setProgress(pct){ // null=hide, -1=indeterminate, 0..100
+function setProgress(pct){
   if(pct===null){bar.className="bar";return;}
   if(pct<0){bar.className="bar show indet";barFill.style.width="40%";return;}
   bar.className="bar show";barFill.style.width=clamp(pct,0,100)+"%";
@@ -320,6 +357,24 @@ function downloadCanvas(canvas,filename,type){
   },type||"image/png",0.94);
 }
 
+/* ================= Models registry ================= */
+const MODELS={
+  isnet:{title:"IS-Net general (int8)", bytes:44229662, license:"MIT",
+    url:"models/isnet-int8.onnx",
+    page:"https://huggingface.co/xrds/isnet-general-onnx-int8", note:"تجزئة عامة للأجسام والمنتجات"},
+  migan:{title:"MI-GAN inpainting", bytes:28079181, license:"Apache-2.0",
+    url:"models/migan.onnx",
+    page:"https://github.com/dvlab-research/MIGAN", note:"ملء المنطقة الممسوحة بسرعة"},
+  esrgan:{title:"Real-ESRGAN x4v3", bytes:4876654, license:"BSD-3-Clause",
+    url:"models/esrgan-x4v3.onnx",
+    page:"https://github.com/xinntao/Real-ESRGAN", note:"تكبير ×4 مع إضافة تفاصيل"},
+  colorizer:{title:"Mini U-Net Colorizer", bytes:16039257, license:"Apache-2.0",
+    url:"models/colorizer.onnx",
+    page:"https://huggingface.co/User-2468/mini-unet-colorizer", note:"تلوين تلقائي في Lab"}
+};
+const MOBILE=(typeof matchMedia==="function"&&matchMedia("(max-width:820px)").matches)||/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+const ORT_VER="1.22.0", CDN="https://cdn.jsdelivr.net/npm/onnxruntime-web@"+ORT_VER+"/dist/";
+let ortEnv=null, sessions={}, useGPU=false, gpuTried=false;
 /* ================= Tools definition ================= */
 const ICONS={
  bg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.4-3.2 4-4.6 7-4.6s5.6 1.4 7 4.6" stroke-linecap="round"/><path d="M3 3l18 18" stroke-linecap="round" opacity=".55"/></svg>',
@@ -331,27 +386,27 @@ const ICONS={
  ocr:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4h14M5 9h14M5 14h9" stroke-linecap="round"/><path d="M4 18.5 8 21l-4-2.5z" fill="currentColor" stroke="none"/><rect x="3" y="2" width="18" height="20" rx="2" opacity=".45"/></svg>'
 };
 const TOOLS=[
- {id:"bg",title:"إزالة خلفية الصورة",tag:"الأكثر استخدامًا",run:"إزالة الخلفية الآن",dl:"تحميل PNG بخلفية شفافة",
-  short:"احذف خلفية الصور الشخصية بالذكاء الاصطناعي، وصور المنتجات ذات الخلفية الموحّدة، وحمّلها PNG شفافة.",
-  desc:"ارفع صورة شخصية وسيتعرف الذكاء الاصطناعي على الشخص ويحذف الخلفية تلقائيًا، أو صورة منتج على خلفية موحّدة اللون لحذفها بدقة. يمكنك إبقاء الخلفية شفافة أو استبدالها بلون من اختيارك."},
- {id:"id",title:"صور شخصية للبطاقة والجواز",tag:"خدمة مصرية",run:"تجهيز الصورة الشخصية",dl:"تحميل الصورة الشخصية",
+ {id:"bg",model:"isnet",title:"إزالة خلفية الصورة",tag:"نموذج IS-Net",run:"إزالة الخلفية الآن",dl:"تحميل PNG بخلفية شفافة",
+  short:"اقتطاع دقيق للشخص أو المنتج من أي خلفية بنموذج تجزئة ONNX، بدون رفع الصورة.",
+  desc:"نموذج تجزئة (IS-Net) يعمل داخل متصفحك ويحدد العنصر الرئيسي في الصورة — شخص أو منتج أو حيوان — ثم يحذف الخلفية بحواف ناعمة. يمكنك إبقاء الخلفية شفافة أو استبدالها بلون."},
+ {id:"id",model:"isnet",title:"صور شخصية للبطاقة والجواز",tag:"خدمة مصرية",run:"تجهيز الصورة الشخصية",dl:"تحميل الصورة الشخصية",
   short:"صورة رسمية 4×6 بخلفية بيضاء جاهزة للطباعة، مع ورقة 8 نسخ.",
-  desc:"حوّل أي صورة واضحة لوجهك إلى صورة شخصية رسمية بالمقاس المطلوب للبطاقة أو الجواز أو التأشيرة، بخلفية بيضاء نظيفة وورقة طباعة فيها 8 نسخ بعلامات قص."},
- {id:"enhance",title:"تحسين جودة الصور وتكبيرها",tag:"تكبير ×2 و×4",run:"تحسين وتكبير الصورة",dl:"تحميل الصورة المحسّنة",
-  short:"كبّر الصور الصغيرة والضبابية مع زيادة الحدة والوضوح والألوان.",
-  desc:"ارفع صورة صغيرة أو ضبابية واختر التكبير ضعفين أو أربعة أضعاف، مع تحسين الحدة والتباين وتشبع الألوان تلقائيًا لتصلح للطباعة والمشاركة."},
- {id:"erase",title:"مسح عنصر من الصورة",tag:"فرشاة ذكية",run:"مسح العنصر المحدد",dl:"تحميل الصورة بعد المسح",
-  short:"لوّن بالفرشاة فوق أي عنصر مزعج وسيختفي ويُملأ مكانه تلقائيًا.",
-  desc:"مرّر الفرشاة فوق العنصر الذي تريد إزالته — شخص في الخلفية، سلك، علامة، أي شيء — وستُملأ المنطقة من محيط الصورة تلقائيًا. يعمل أفضل مع الخلفيات البسيطة."},
- {id:"colorize",title:"تلوين الصور القديمة",tag:"أبيض وأسود → ألوان",run:"تلوين الصورة",dl:"تحميل الصورة الملوّنة",
-  short:"أعد الحياة لصور الأبيض والأسود القديمة بدرجات دافئة طبيعية.",
-  desc:"تلوين تقريبي ذكي يعتمد على درجات الإضاءة: ظلال باردة، وبشرة دافئة، وإضاءات كريمية. تحكّم في الدفء والتشبع حتى تصل للإحساس الذي يعجبك."},
+  desc:"يستخدم نفس نموذج العزل لعزل الوجه واستبدال الخلفية، ثم يجهّز المقاس الرسمي بدقة 300 نقطة/بوصة مع ورقة طباعة فيها 8 نسخ بعلامات قص."},
+ {id:"enhance",model:"esrgan",title:"تحسين جودة الصور وتكبيرها",tag:"Real-ESRGAN",run:"تحسين وتكبير الصورة",dl:"تحميل الصورة المحسّنة",
+  short:"تكبير ×2 أو ×4 بنموذج Real-ESRGAN الذي يعيد بناء التفاصيل بدل تكبير البكسلات.",
+  desc:"نموذج Real-ESRGAN (x4v3) يكبّر الصورة ويعيد بناء التفاصيل الحادة داخل المتصفح، مع تحسين الحدة والألوان بعد ذلك. مناسب لصور المنتجات والصور القديمة الصغيرة."},
+ {id:"erase",model:"migan",title:"مسح عنصر من الصورة",tag:"MI-GAN Inpainting",run:"مسح العنصر المحدد",dl:"تحميل الصورة بعد المسح",
+  short:"لوّن بالفرشاة فوق أي عنصر وسيختفي ويُملأ مكانه بنموذج MI-GAN.",
+  desc:"نموذج MI-GAN لإكمال الصور: لوّن فوق العنصر الذي تريد إزالته فيُعاد بناء الخلفية مكانه بانسجام مع بقية الصورة — لا مجرد لون مسطح."},
+ {id:"colorize",model:"colorizer",title:"تلوين الصور القديمة",tag:"تلوين تلقائي",run:"تلوين الصورة",dl:"تحميل الصورة الملوّنة",
+  short:"يحوّل صور الأبيض والأسود إلى ألوان حقيقية بنموذج تلوين يعمل محليًا.",
+  desc:"شبكة U-Net تتوقع قنوات اللون (a,b) من الإضاءة، ثم تُدمج مع صورتك الأصلية بدرجة تشبع تختارها. النتيجة ألوان طبيعية مع الحفاظ على تفاصيل الصورة القديمة."},
  {id:"cartoon",title:"تحويل الصورة لكرتون / أنمي",tag:"ممتع للمشاركة",run:"تحويل لكرتون",dl:"تحميل الصورة الكرتونية",
-  short:"حوّل صورتك إلى رسم كرتوني أو أنمي بخطوط واضحة وألوان مسطحة.",
+  short:"تحويل كرتوني بخطوط واضحة وألوان مسطحة (معالجة صور، بدون نموذج).",
   desc:"يحوّل صورتك إلى أسلوب كرتوني بخطوط داكنة وألوان مسطحة، أو أسلوب أنمي بألوان أزهى. مثالي لصور البروفايل والمشاركة على السوشيال ميديا."},
  {id:"ocr",title:"استخراج النص من الصورة OCR",tag:"عربي + إنجليزي",run:"استخراج النص الآن",dl:"تحميل النص كملف",
   short:"صوّر أي ورقة أو مستند وانسخ النص العربي والإنجليزي منها فورًا.",
-  desc:"ارفع صورة مستند أو لافتة أو صفحة كتاب، وسيقرأ الذكاء الاصطناعي النص العربي والإنجليزي ويحوّله إلى نص قابل للنسخ والتعديل والتحميل."}
+  desc:"ارفع صورة مستند أو لافتة أو صفحة كتاب، وسيقرأها محرك Tesseract داخل متصفحك ويحوّل النص العربي والإنجليزي إلى نص قابل للنسخ والتعديل."}
 ];
 const toolById=id=>TOOLS.find(t=>t.id===id);
 
@@ -380,12 +435,70 @@ function selectCtl(key,label,choices,def){
   return '<div class="ctl"><label for="ctl-'+key+'">'+label+'</label><select id="ctl-'+key+'" data-select="'+key+'">'+
     choices.map(c=>'<option value="'+c[0]+'"'+(c[0]===def?" selected":"")+'>'+c[1]+'</option>').join("")+'</select></div>';
 }
+const CONTROLS={
+ bg:()=> segCtl("bgMode","نوع الصورة",[["ai","تجزئة ذكية (أشخاص ومنتجات)"],["product","خلفية موحّدة اللون (أسرع)"]],"ai")
+   + segCtl("bgRes","دقة التحليل",[["640","اقتصادية (أسرع)"],["1024","عالية (أدق)"]],MOBILE?"640":"1024")
+   + segCtl("bgOut","الخلفية الجديدة",[["transparent","شفافة"],["white","بيضاء"],["color","لون مخصص"]],"transparent")
+   + '<div class="ctl"><label for="ctl-bgcolor">اللون المخصص</label><input type="color" id="ctl-bgcolor" value="#2f7bf6"></div>'
+   + rangeCtl("bgTol","حساسية حذف الخلفية الموحّدة",10,90,38)
+   + '<p class="hint">أول استخدام فقط: يُحمَّل الموديل (44 ميجا) داخل متصفحك ويُحفظ بعدها للزيارات القادمة.</p>',
+ id:()=> selectCtl("idSize","المقاس المطلوب",[["4x6","4×6 سم — بطاقة وجواز مصري"],["35x45","3.5×4.5 سم — مقاس شائع"],["5x5","5×5 سم — تأشيرات"]],"4x6")
+   + segCtl("idBg","لون الخلفية",[["#ffffff","بيضاء"],["#dbeafe","زرقاء فاتحة"],["#f1f5f9","رمادية فاتحة"]],"#ffffff")
+   + rangeCtl("idZoom","تقريب الوجه",70,160,100,"%")
+   + rangeCtl("idY","إزاحة عمودية",-30,30,0)
+   + '<p class="hint">صورة وجه واضحة بإضاءة جيدة. العزل بموديل IS-Net، والنتيجة تُطبع بجودة 300 نقطة/بوصة.</p>',
+ enhance:()=> segCtl("upFactor","معامل التكبير",[["2","ضعفان ×2"],["4","أربعة أضعاف ×4"]],"2")
+   + rangeCtl("sharp","قوة الحدة",0,100,55)
+   + rangeCtl("enhColor","تحسين الألوان والتباين",0,100,50)
+   + '<p class="hint">التكبير بنموذج Real-ESRGAN (4.9 ميجا فقط) ثم تحسين الحدة. الحد الأقصى للنتيجة 4096 بكسل.</p>',
+ erase:()=> rangeCtl("brush","حجم الفرشاة",8,90,36)
+   + '<div class="ctl"><div class="seg"><button type="button" id="undoPaint">تراجع</button>'+
+     '<button type="button" id="clearPaint">مسح التحديد</button></div></div>'
+   + '<p class="hint">لوّن بالأحمر فوق العنصر كاملًا مع هامش صغير حوله، ثم اضغط «مسح العنصر المحدد». الموديل MI-GAN (28 ميجا) يُحمَّل أول مرة فقط.</p>',
+ colorize:()=> rangeCtl("sat","قوة التلوين",10,100,60)
+   + rangeCtl("warmth","درجة الدفء",0,100,55)
+   + rangeCtl("colContrast","التباين",0,100,35)
+   + '<p class="hint">نموذج تلوين U-Net صغير (16 ميجا) — جرّب قوة التلوين بين 40 و70 لأكثر نتيجة طبيعية.</p>',
+ cartoon:()=> segCtl("cartStyle","الأسلوب",[["cartoon","كرتون"],["anime","أنمي"]],"cartoon")
+   + rangeCtl("levels","عدد درجات الألوان",3,10,6)
+   + rangeCtl("edge","قوة الخطوط",0,100,60)
+   + '<p class="hint">الصور ذات الوجوه الواضحة والخلفيات البسيطة تعطي نتيجة كرتونية أجمل.</p>',
+ ocr:()=> segCtl("ocrLang","لغة النص",[["ara+eng","عربي + إنجليزي"],["ara","عربي فقط"],["eng","إنجليزي فقط"]],"ara+eng")
+   + segCtl("ocrPrep","تحسين الصورة قبل القراءة",[["1","نعم (موصى به)"],["0","لا"]],"1")
+   + '<p class="hint">أول مرة فقط: سيُحمَّل محرك قراءة النص وبيانات اللغة العربية إلى متصفحك.</p>'
+};
+
+function renderModelInfo(id){
+  const t=toolById(id), m=t.model?MODELS[t.model]:null;
+  if(!m){modelInfoEl.innerHTML='<b>معالجة صور محلية</b> — بدون نموذج ذكاء اصطناعي، كل العمل داخل المتصفح.';return;}
+  modelInfoEl.innerHTML='<b>الموديل:</b> '+m.title+' • '+fmtMB(m.bytes)+
+    ' • ترخيص <a href="'+m.page+'" target="_blank" rel="noopener">'+m.license+'</a>'+
+    '<br><span style="opacity:.8">'+m.note+' — يُحمَّل أول استخدام فقط ويُحفظ في جهازك.</span>';
+}
+
+function selectTool(id,scroll){
+  tool=id;const t=toolById(id);
+  document.querySelectorAll(".tool").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tool===id)));
+  $("#workTitle").textContent=t.title;
+  $("#workDesc").textContent=t.desc;
+  $("#runLabel").textContent=t.run;
+  $("#dlLabel").textContent=t.dl;
+  controlsEl.innerHTML=CONTROLS[id]();bindControls();
+  renderModelInfo(id);
+  clearResult();
+  stage.classList.toggle("painting",id==="erase"&&!!srcCanvas);
+  if(id==="erase")initPaint();
+  if(id==="ocr"&&ocrResult)$("#ocrBox").classList.remove("hidden");
+  $("#workStep").textContent=srcCanvas?"الخطوة 2: اضبط الإعدادات واضغط تنفيذ":"الخطوة 1: ارفع صورتك";
+  runBtn.disabled=!srcCanvas;
+  if(scroll)$("#work").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
 function bindControls(){
   controlsEl.querySelectorAll("[data-seg]").forEach(g=>{
     g.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{
       g.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed","false"));
       b.setAttribute("aria-pressed","true");opts[g.dataset.seg]=b.dataset.v;
-      if(tool==="id")updateIdPreviewHint();
     }));
   });
   controlsEl.querySelectorAll("[data-range]").forEach(r=>{
@@ -399,64 +512,15 @@ function bindControls(){
   });
   const col=$("#ctl-bgcolor");
   if(col)col.addEventListener("input",()=>{opts.bgcolor=col.value;});
-  if(tool==="bg"){ // show only the settings that apply to the chosen mode
-    const tolWrap=$("#ctl-bgTol").closest(".ctl"),colWrap=col.closest(".ctl");
+  if(tool==="bg"){
+    const tolWrap=$("#ctl-bgTol").closest(".ctl"),colWrap=col.closest(".ctl"),resWrapEl=$("#ctl-bgRes").closest(".ctl");
     const sync=()=>{tolWrap.classList.toggle("hidden",opts.bgMode!=="product");
-      colWrap.classList.toggle("hidden",opts.bgOut!=="color");};
+      colWrap.classList.toggle("hidden",opts.bgOut!=="color");
+      resWrapEl.classList.toggle("hidden",opts.bgMode==="product");};
     controlsEl.querySelectorAll("[data-seg] button").forEach(b=>b.addEventListener("click",sync));
     sync();
   }
 }
-
-const CONTROLS={
- bg:()=> segCtl("bgMode","نوع الصورة",[["person","أشخاص (ذكاء اصطناعي)"],["product","منتج على خلفية موحّدة"]],"person")
-   + segCtl("bgOut","الخلفية الجديدة",[["transparent","شفافة"],["white","بيضاء"],["color","لون مخصص"]],"transparent")
-   + '<div class="ctl"><label for="ctl-bgcolor">اللون المخصص</label><input type="color" id="ctl-bgcolor" value="#2f7bf6"></div>'
-   + rangeCtl("bgTol","حساسية حذف الخلفية الموحّدة",10,90,38)
-   + '<p class="hint">أول مرة فقط: سيُحمَّل نموذج الذكاء الاصطناعي إلى متصفحك (ثوانٍ قليلة)، وبعدها يعمل فورًا.</p>',
- id:()=> selectCtl("idSize","المقاس المطلوب",[["4x6","4×6 سم — بطاقة وجواز مصري"],["35x45","3.5×4.5 سم — مقاس شائع"],["5x5","5×5 سم — تأشيرات"]],"4x6")
-   + segCtl("idBg","لون الخلفية",[["#ffffff","بيضاء"],["#dbeafe","زرقاء فاتحة"],["#f1f5f9","رمادية فاتحة"]],"#ffffff")
-   + rangeCtl("idZoom","تقريب الوجه",70,160,100,"%")
-   + rangeCtl("idY","إزاحة عمودية",-30,30,0)
-   + '<p class="hint">استخدم صورة وجه واضحة بإضاءة جيدة وخلفية أي لون — سنستبدلها تلقائيًا. النتيجة تُطبع بجودة 300 نقطة/بوصة.</p>',
- enhance:()=> segCtl("upFactor","معامل التكبير",[["2","ضعفان ×2"],["4","أربعة أضعاف ×4"]],"2")
-   + rangeCtl("sharp","قوة الحدة",0,100,55)
-   + rangeCtl("enhColor","تحسين الألوان والتباين",0,100,50)
-   + '<p class="hint">الحد الأقصى للنتيجة 4096 بكسل في الضلع الأطول حفاظًا على سرعة جهازك.</p>',
- erase:()=> rangeCtl("brush","حجم الفرشاة",8,90,36)
-   + '<div class="ctl"><div class="seg"><button type="button" id="undoPaint">تراجع</button>'+
-     '<button type="button" id="clearPaint">مسح التحديد</button></div></div>'
-   + '<p class="hint">لوّن بالأحمر فوق العنصر كاملًا مع هامش صغير حوله، ثم اضغط «مسح العنصر المحدد».</p>',
- colorize:()=> rangeCtl("warmth","درجة الدفء",0,100,60)
-   + rangeCtl("sat","تشبع الألوان",0,100,55)
-   + rangeCtl("colContrast","التباين",0,100,35)
-   + '<p class="hint">تلوين تقريبي يعتمد على الإضاءة — جرّب قيمًا مختلفة حتى تصل لأقرب إحساس طبيعي.</p>',
- cartoon:()=> segCtl("cartStyle","الأسلوب",[["cartoon","كرتون"],["anime","أنمي"]],"cartoon")
-   + rangeCtl("levels","عدد درجات الألوان",3,10,6)
-   + rangeCtl("edge","قوة الخطوط",0,100,60)
-   + '<p class="hint">الصور ذات الوجوه الواضحة والخلفيات البسيطة تعطي نتيجة كرتونية أجمل.</p>',
- ocr:()=> segCtl("ocrLang","لغة النص",[["ara+eng","عربي + إنجليزي"],["ara","عربي فقط"],["eng","إنجليزي فقط"]],"ara+eng")
-   + segCtl("ocrPrep","تحسين الصورة قبل القراءة",[["1","نعم (موصى به)"],["0","لا"]],"1")
-   + '<p class="hint">أول مرة فقط: سيُحمَّل محرك قراءة النص وبيانات اللغة العربية إلى متصفحك.</p>'
-};
-
-function selectTool(id,scroll){
-  tool=id;const t=toolById(id);
-  document.querySelectorAll(".tool").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tool===id)));
-  $("#workTitle").textContent=t.title;
-  $("#workDesc").textContent=t.desc;
-  $("#runLabel").textContent=t.run;
-  $("#dlLabel").textContent=t.dl;
-  controlsEl.innerHTML=CONTROLS[id]();bindControls();
-  clearResult();
-  stage.classList.toggle("painting",id==="erase"&&!!srcCanvas);
-  if(id==="erase")initPaint();
-  if(id==="ocr"&&ocrResult)$("#ocrBox").classList.remove("hidden");
-  $("#workStep").textContent=srcCanvas?"الخطوة 2: اضبط الإعدادات واضغط تنفيذ":"الخطوة 1: ارفع صورتك";
-  runBtn.disabled=!srcCanvas;
-  if(scroll)$("#work").scrollIntoView({behavior:"smooth",block:"start"});
-}
-
 /* ================= Image loading ================= */
 const drop=$("#drop"),fileInput=$("#file");
 $("#pickBtn").addEventListener("click",()=>fileInput.click());
@@ -493,7 +557,7 @@ function setSource(canvas,name,bytes){
   if(tool==="erase")initPaint();
   $("#workStep").textContent="الخطوة 2: اضبط الإعدادات واضغط تنفيذ";
   runBtn.disabled=false;
-  setStatus("تم رفع الصورة بنجاح. اضبط الإعدادات ثم اضغط زر التنفيذ.","info");
+  setStatus("تم رفع الصورة. اضبط الإعدادات ثم اضغط زر التنفيذ.","info");
 }
 $("#clearBtn").addEventListener("click",()=>{
   srcCanvas=null;origImg.classList.add("hidden");origImg.removeAttribute("src");
@@ -509,17 +573,13 @@ function makeSample(){
   const g=x.createLinearGradient(0,0,0,1100);g.addColorStop(0,"#bcd7f7");g.addColorStop(1,"#e8f2fd");
   x.fillStyle=g;x.fillRect(0,0,900,1100);
   x.fillStyle="#8fb8e8";x.beginPath();x.arc(120,150,90,0,7);x.arc(800,220,120,0,7);x.fill();
-  // shoulders / shirt
   x.fillStyle="#1d5fd6";x.beginPath();x.ellipse(450,1080,330,300,0,Math.PI,0);x.fill();
   x.fillStyle="#174aab";x.beginPath();x.moveTo(390,830);x.lineTo(450,950);x.lineTo(510,830);x.lineTo(470,810);x.lineTo(430,810);x.closePath();x.fill();
-  // neck + head
   x.fillStyle="#e8b48c";x.fillRect(408,640,84,180);
   x.beginPath();x.ellipse(450,470,175,215,0,0,7);x.fill();
   x.beginPath();x.ellipse(272,480,34,52,0,0,7);x.ellipse(628,480,34,52,0,0,7);x.fill();
-  // hair
   x.fillStyle="#3a2a1c";x.beginPath();x.ellipse(450,330,185,120,0,Math.PI,0);x.fill();
   x.beginPath();x.ellipse(450,300,150,80,0,Math.PI,0);x.fill();
-  // eyes / brows / nose / smile
   x.strokeStyle="#3a2a1c";x.lineWidth=10;x.lineCap="round";
   x.beginPath();x.moveTo(345,435);x.quadraticCurveTo(380,420,415,435);x.stroke();
   x.beginPath();x.moveTo(485,435);x.quadraticCurveTo(520,420,555,435);x.stroke();
@@ -532,200 +592,8 @@ function makeSample(){
   x.fillStyle="rgba(240,140,120,.45)";x.beginPath();x.ellipse(330,565,42,26,0,0,7);x.ellipse(570,565,42,26,0,0,7);x.fill();
   return c;
 }
-</script>
 
-<script>
-"use strict";
-/* ================= Segmentation engines ================= */
-let selfieSeg=null, segLoading=null;
-function loadSegmenter(){
-  if(selfieSeg)return Promise.resolve(selfieSeg);
-  if(segLoading)return segLoading;
-  segLoading=loadScript("https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation@0.1.1675465747/selfie_segmentation.js")
-    .then(()=>{
-      selfieSeg=new SelfieSegmentation({locateFile:f=>
-        "https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation@0.1.1675465747/"+f});
-      selfieSeg.setOptions({modelSelection:1});
-      return selfieSeg;
-    });
-  return segLoading;
-}
-/* Returns alpha canvas (white=subject) using AI person segmentation */
-async function personAlpha(src){
-  const seg=await loadSegmenter();
-  const work=scaled(src,1280);
-  const mask=await new Promise((resolve,reject)=>{
-    const to=setTimeout(()=>reject(new Error("timeout")),60000);
-    seg.onResults(r=>{clearTimeout(to);resolve(r.segmentationMask);});
-    seg.send({image:work}).catch(e=>{clearTimeout(to);reject(e);});
-  });
-  const mc=mkCanvas(work.width,work.height),mx=mc.getContext("2d");
-  mx.drawImage(mask,0,0,mc.width,mc.height);
-  const d=mx.getImageData(0,0,mc.width,mc.height),px=d.data;
-  let subject=0;
-  for(let i=0;i<px.length;i+=4){
-    const v=px[i]; // mask brightness = subject confidence
-    const a=clamp((v-70)*255/110,0,255);
-    if(a>140)subject++;
-    px[i]=px[i+1]=px[i+2]=255;px[i+3]=a;
-  }
-  mx.putImageData(d,0,0);
-  if(subject/(mc.width*mc.height)<0.015)throw new Error("no-person");
-  // upscale alpha to source size with soft edges
-  const out=mkCanvas(src.width,src.height),ox=out.getContext("2d");
-  ox.imageSmoothingEnabled=true;ox.imageSmoothingQuality="high";
-  try{ox.filter="blur(1.5px)";}catch(e){}
-  ox.drawImage(mc,0,0,out.width,out.height);
-  return out;
-}
-/* Flood-fill from edges: alpha for subjects on a uniform background */
-function floodAlpha(src,tolerance){
-  const work=scaled(src,1400),w=work.width,h=work.height;
-  const x=work.getContext("2d"),img=x.getImageData(0,0,w,h),px=img.data;
-  // average edge color
-  let r=0,g=0,b=0,n=0;
-  const sample=(i)=>{r+=px[i];g+=px[i+1];b+=px[i+2];n++;};
-  for(let cx=0;cx<w;cx+=4){sample(cx*4);sample(((h-1)*w+cx)*4);}
-  for(let cy=0;cy<h;cy+=4){sample(cy*w*4);sample((cy*w+w-1)*4);}
-  r/=n;g/=n;b/=n;
-  const tol=tolerance*4.2, tol2=tol*tol;
-  const bg=new Uint8Array(w*h),stack=[];
-  const isBgColor=i=>{const dr=px[i]-r,dg=px[i+1]-g,db=px[i+2]-b;return dr*dr+dg*dg+db*db<tol2;};
-  for(let cx=0;cx<w;cx++){stack.push(cx,(h-1)*w+cx);}
-  for(let cy=0;cy<h;cy++){stack.push(cy*w,cy*w+w-1);}
-  while(stack.length){
-    const p=stack.pop();if(bg[p])continue;
-    if(!isBgColor(p*4))continue;
-    bg[p]=1;const cx=p%w,cy=(p/w)|0;
-    if(cx>0)stack.push(p-1);if(cx<w-1)stack.push(p+1);
-    if(cy>0)stack.push(p-w);if(cy<h-1)stack.push(p+w);
-  }
-  const mc=mkCanvas(w,h),mx=mc.getContext("2d"),md=mx.createImageData(w,h);
-  for(let p=0;p<w*h;p++){const i=p*4;md.data[i]=md.data[i+1]=md.data[i+2]=255;md.data[i+3]=bg[p]?0:255;}
-  mx.putImageData(md,0,0);
-  const out=mkCanvas(src.width,src.height),ox=out.getContext("2d");
-  ox.imageSmoothingEnabled=true;ox.imageSmoothingQuality="high";
-  try{ox.filter="blur(1.2px)";}catch(e){}
-  ox.drawImage(mc,0,0,out.width,out.height);
-  return out;
-}
-function applyAlpha(src,alpha,bgColor){
-  const out=mkCanvas(src.width,src.height),x=out.getContext("2d");
-  if(bgColor){x.fillStyle=bgColor;x.fillRect(0,0,out.width,out.height);}
-  const subj=cloneCanvas(src),sx=subj.getContext("2d");
-  sx.globalCompositeOperation="destination-in";sx.drawImage(alpha,0,0);
-  x.drawImage(subj,0,0);
-  return out;
-}
-async function getAlpha(src,mode,tolerance){
-  if(mode==="product")return floodAlpha(src,tolerance||38);
-  try{return await personAlpha(src);}
-  catch(e){
-    setStatus("لم يتعرف النموذج على شخص واضح، فاستخدمنا حذف الخلفية الموحّدة بدلًا من ذلك.","info");
-    return floodAlpha(src,tolerance||38);
-  }
-}
-
-/* ================= Tool 1: Background removal ================= */
-async function runBg(){
-  setProgress(-1);
-  setStatus(opts.bgMode==="person"
-    ?"جارٍ تحميل نموذج الذكاء الاصطناعي وتحليل الصورة… أول مرة قد تستغرق ثوانٍ."
-    :"جارٍ تحليل الخلفية وحذفها…","info");
-  await nextFrame();
-  const alpha=await getAlpha(srcCanvas,opts.bgMode,opts.bgTol);
-  const bg=opts.bgOut==="white"?"#ffffff":opts.bgOut==="color"?(opts.bgcolor||"#2f7bf6"):null;
-  const out=applyAlpha(srcCanvas,alpha,bg);
-  showResult(out,bg?"تم! الخلفية استُبدلت باللون المختار. حمّل النتيجة الآن."
-    :"تم حذف الخلفية! حمّل الصورة PNG بخلفية شفافة جاهزة للتصميم.");
-}
-
-/* ================= Tool 2: ID photo ================= */
-const ID_SIZES={"4x6":[472,709],"35x45":[413,531],"5x5":[591,591]};
-function updateIdPreviewHint(){}
-async function runId(){
-  setProgress(-1);setStatus("جارٍ عزل الوجه واستبدال الخلفية وتجهيز المقاس الرسمي…","info");
-  await nextFrame();
-  const alpha=await getAlpha(srcCanvas,"person",38);
-  const cut=applyAlpha(srcCanvas,alpha,null);
-  const [tw,th]=ID_SIZES[opts.idSize]||ID_SIZES["4x6"];
-  const out=mkCanvas(tw,th),x=out.getContext("2d");
-  x.fillStyle=opts.idBg;x.fillRect(0,0,tw,th);
-  // crop: fit subject width, headroom ~ top 12%
-  const zoom=(opts.idZoom||100)/100;
-  const scale=Math.max(tw/cut.width,th/cut.height)*zoom;
-  const dw=cut.width*scale,dh=cut.height*scale;
-  const dx=(tw-dw)/2;
-  const dy=(th-dh)*0.18+((opts.idY||0)/100)*th;
-  x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";
-  x.drawImage(cut,dx,dy,dw,dh);
-  showResult(out,"صورتك الشخصية جاهزة بالمقاس الرسمي (300 نقطة/بوصة). حمّلها منفردة أو كوَرقة طباعة فيها 8 نسخ.");
-  // printable sheet 4x6 inch @300dpi = 1200x1800, 8 copies
-  const sheet=mkCanvas(1200,1800),sx=sheet.getContext("2d");
-  sx.fillStyle="#ffffff";sx.fillRect(0,0,1200,1800);
-  const cols=2,rows=4,gap=36;
-  const cw=(1200-gap*(cols+1))/cols,ch=(1800-gap*(rows+1))/rows;
-  const s=Math.min(cw/tw,ch/th),pw=tw*s,ph=th*s;
-  sx.strokeStyle="#b6c4d8";sx.lineWidth=2;sx.setLineDash([8,7]);
-  for(let rI=0;rI<rows;rI++)for(let cI=0;cI<cols;cI++){
-    const px=gap+cI*(cw+gap)+(cw-pw)/2,py=gap+rI*(ch+gap)+(ch-ph)/2;
-    sx.drawImage(out,px,py,pw,ph);sx.strokeRect(px-3,py-3,pw+6,ph+6);
-  }
-  extraCanvas=sheet;
-  extraBtn.textContent="تحميل ورقة طباعة (8 صور — 4×6 بوصة)";
-  extraBtn.classList.remove("hidden");
-}
-
-/* ================= Tool 3: Enhance / upscale ================= */
-function convolution(canvas,kernel,divisor){
-  const w=canvas.width,h=canvas.height,x=canvas.getContext("2d");
-  const src=x.getImageData(0,0,w,h),out=x.createImageData(w,h);
-  const s=src.data,o=out.data,k=kernel;
-  for(let cy=0;cy<h;cy++)for(let cx=0;cx<w;cx++){
-    let r=0,g=0,b=0;
-    for(let ky=-1;ky<=1;ky++)for(let kx=-1;kx<=1;kx++){
-      const xx=clamp(cx+kx,0,w-1),yy=clamp(cy+ky,0,h-1),i=(yy*w+xx)*4,kw=k[(ky+1)*3+kx+1];
-      r+=s[i]*kw;g+=s[i+1]*kw;b+=s[i+2]*kw;
-    }
-    const i=(cy*w+cx)*4;
-    o[i]=clamp(r/divisor,0,255);o[i+1]=clamp(g/divisor,0,255);o[i+2]=clamp(b/divisor,0,255);o[i+3]=s[i+3];
-  }
-  x.putImageData(out,0,0);return canvas;
-}
-async function runEnhance(){
-  setProgress(-1);setStatus("جارٍ تكبير الصورة وتحسين الحدة والألوان…","info");
-  await nextFrame();
-  const factor=+opts.upFactor||2;
-  let tw=srcCanvas.width*factor,th=srcCanvas.height*factor;
-  const cap=Math.min(1,4096/Math.max(tw,th));tw=Math.round(tw*cap);th=Math.round(th*cap);
-  // two-step upscale for smoothness
-  let cur=cloneCanvas(srcCanvas);
-  while(cur.width<tw){
-    const nw=Math.min(tw,Math.round(cur.width*1.6)),nh=Math.min(th,Math.round(cur.height*1.6));
-    const nx=mkCanvas(nw,nh),ctx=nx.getContext("2d");
-    ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
-    ctx.drawImage(cur,0,0,nw,nh);cur=nx;
-    if(nw>=tw)break;
-  }
-  const x=cur.getContext("2d");
-  const col=(opts.enhColor||0)/100;
-  if(col>0){ // contrast + saturation + slight brightness via filter redraw
-    const tmp=cloneCanvas(cur);
-    try{x.filter="contrast("+(1+0.22*col)+") saturate("+(1+0.35*col)+") brightness("+(1+0.04*col)+")";}catch(e){}
-    x.drawImage(tmp,0,0);try{x.filter="none";}catch(e){}
-  }
-  const sh=(opts.sharp||0)/100;
-  if(sh>0.02){
-    const a=sh*1.6;
-    convolution(cur,[0,-a,0,-a,1+4*a,-a,0,-a,0],1);
-  }
-  showResult(cur,"تم التكبير إلى "+cur.width+"×"+cur.height+" بكسل مع تحسين الحدة والألوان.");
-}
-</script>
-
-<script>
-"use strict";
-/* ================= Tool 4: Erase element (brush + inpaint) ================= */
+/* ================= Paint (erase selection) ================= */
 const paint=$("#paint");let brushSize=36,painting=false,paintHistory=[];
 function initPaint(){
   if(!srcCanvas)return;
@@ -760,94 +628,445 @@ paint.addEventListener("pointermove",e=>{
   paint.dataset.lx=p.x;paint.dataset.ly=p.y;
 });
 ["pointerup","pointercancel"].forEach(ev=>paint.addEventListener(ev,()=>painting=false));
+/* ================= ONNX Runtime layer ================= */
+let pending={};
+const CACHE_NAME="alm-models-v1";
+function fmtSpeed(bps){return bps>=1048576?(bps/1048576).toFixed(1)+" ميجا/ث":Math.round(bps/1024)+" كيلو/ث";}
 
-async function runErase(){
-  const work=scaled(srcCanvas,1200),w=work.width,h=work.height;
-  const mx=paint.getContext("2d").getImageData(0,0,paint.width,paint.height).data;
-  const mask=new Uint8Array(w*h);let masked=0;
-  for(let p=0;p<w*h;p++){if(mx[p*4+3]>30){mask[p]=1;masked++;}}
-  if(!masked){setStatus("حدّد العنصر أولًا بالفرشاة الحمراء فوق الصورة، ثم اضغط التنفيذ.","err");return;}
-  if(masked>w*h*0.6){setStatus("التحديد كبير جدًا (أكثر من 60% من الصورة). حدّد العنصر فقط.","err");return;}
-  setProgress(-1);setStatus("جارٍ مسح العنصر وملء مكانه من محيط الصورة…","info");
-  await nextFrame();
+async function detectGPU(){
+  if(gpuTried)return useGPU;
+  gpuTried=true;
+  try{
+    if(!navigator.gpu){useGPU=false;return false;}
+    const a=await navigator.gpu.requestAdapter();
+    useGPU=!!a;
+  }catch(e){useGPU=false;}
+  return useGPU;
+}
+
+async function initORT(){
+  if(ortEnv)return ortEnv;
+  const gpu=await detectGPU();
+  await loadScript(CDN+(gpu?"ort.webgpu.min.js":"ort.wasm.min.js"));
+  const o=window.ort;
+  if(!o||!o.InferenceSession)throw new Error("ort-load");
+  o.env.wasm.wasmPaths=CDN;
+  o.env.wasm.numThreads=1;      // GitHub Pages لا يوفّر COOP/COEP → بدون خيوط متعددة
+  o.env.logLevel="error";
+  ortEnv={gpu:gpu};
+  return ortEnv;
+}
+
+async function fetchModelBytes(id){
+  const m=MODELS[id];
+  let cache=null;
+  try{cache=await caches.open(CACHE_NAME);}catch(e){cache=null;}
+  if(cache){
+    try{
+      const hit=await cache.match(m.url);
+      if(hit){const ab=await hit.arrayBuffer();setStatus("الموديل محفوظ على جهازك — جارٍ التحميل من الذاكرة…","info");setProgress(60);return ab;}
+    }catch(e){}
+  }
+  const t0=performance.now();
+  const resp=await fetch(m.url,{mode:"cors"});
+  if(!resp.ok)throw new Error("http-"+resp.status);
+  const total=+(resp.headers.get("content-length")||m.bytes)||m.bytes;
+  const reader=resp.body.getReader();const chunks=[];let got=0;
+  for(;;){
+    const {done,value}=await reader.read();
+    if(done)break;
+    chunks.push(value);got+=value.length;
+    const el=Math.max(0.05,(performance.now()-t0)/1000);
+    setStatus("جارٍ تحميل الموديل ("+fmtMB(total)+") — "+Math.round(got/total*100)+"٪ • "+fmtSpeed(got/el),"info");
+    setProgress(got/total*100);
+  }
+  const blob=new Blob(chunks,{type:"application/octet-stream"});
+  if(cache){try{await cache.put(m.url,new Response(blob,{headers:{"content-type":"application/octet-stream"}}));}catch(e){}}
+  return await blob.arrayBuffer();
+}
+
+async function getSession(id){
+  if(sessions[id])return sessions[id];
+  if(pending[id])return pending[id];
+  pending[id]=(async()=>{
+    const {gpu}=await initORT();
+    const t0=performance.now();
+    const buf=await fetchModelBytes(id);
+    const downloadMs=performance.now()-t0;
+    setStatus("جارٍ تجهيز الموديل داخل المتصفح… (أول مرة فقط)");setProgress(-1);
+    await nextFrame();
+    const t1=performance.now();
+    let sess=null, ep="wasm";
+    try{
+      sess=await window.ort.InferenceSession.create(buf,{executionProviders:gpu?["webgpu"]:["wasm"],graphOptimizationLevel:"all"});
+      ep=gpu?"webgpu":"wasm";
+    }catch(e){
+      if(!gpu)throw e;
+      try{
+        useGPU=false;
+        await loadScript(CDN+"ort.wasm.min.js");
+        const o2=window.ort;o2.env.wasm.wasmPaths=CDN;o2.env.wasm.numThreads=1;o2.env.logLevel="error";
+        ortEnv={gpu:false};
+        sess=await o2.InferenceSession.create(buf,{executionProviders:["wasm"],graphOptimizationLevel:"all"});
+        ep="wasm";
+      }catch(e2){throw e2;}
+    }
+    const initMs=performance.now()-t1;
+    (window.__almStats=window.__almStats||{})[id]={downloadMs:Math.round(downloadMs),initMs:Math.round(initMs),bytes:buf.byteLength,ep:ep};
+    sessions[id]=sess;
+    return sess;
+  })();
+  return pending[id];
+}
+
+async function runModel(id,feeds){
+  const s=await getSession(id);
+  const real={};
+  for(const k in feeds){const v=feeds[k];real[k]=(v&&v.__t)?new window.ort.Tensor(v.type||"float32",v.data,v.dims):v;}
+  const t=performance.now();
+  const out=await s.run(real);
+  const ms=Math.round(performance.now()-t);
+  const st=(window.__almStats=window.__almStats||{})[id]||{};
+  st.inferMs=ms;(window.__almStats)[id]=st;
+  return out;
+}
+function f32(data,dims){return {__t:1,type:"float32",data:data,dims:dims};}
+function u8(data,dims){return {__t:1,type:"uint8",data:data,dims:dims};}
+
+/* ---- tensor helpers ---- */
+function toCHW(canvas,size,mean,std){
+  const c=resized(canvas,size,size);
+  const d=c.getContext("2d").getImageData(0,0,size,size).data;
+  const n=size*size,arr=new Float32Array(3*n);
+  for(let i=0,p=0;p<n;p++,i+=4){
+    arr[p]=(d[i]/255-mean)/std;
+    arr[n+p]=(d[i+1]/255-mean)/std;
+    arr[2*n+p]=(d[i+2]/255-mean)/std;
+  }
+  return arr;
+}
+function maskCanvasFromFloat(data,size){
+  const c=mkCanvas(size,size),x=c.getContext("2d"),img=x.createImageData(size,size),px=img.data;
+  for(let p=0;p<size*size;p++){
+    const v=clamp(data[p],0,1)*255;
+    px[p*4]=px[p*4+1]=px[p*4+2]=255;px[p*4+3]=v;
+  }
+  x.putImageData(img,0,0);return c;
+}
+/* ================= Segmentation (IS-Net) ================= */
+function pickMask(out){
+  const keys=Object.keys(out);
+  for(const k of keys){const t=out[k];if(t.dims&&t.dims.length===4&&t.dims[1]===1)return t;}
+  return out[keys[0]];
+}
+async function isnetAlpha(src,size){
+  const arr=toCHW(src,size,0.5,1.0);
+  const out=await runModel("isnet",{input:f32(arr,[1,3,size,size])});
+  const t=pickMask(out);
+  const mc=maskCanvasFromFloat(t.data,size);
+  const res=mkCanvas(src.width,src.height),x=res.getContext("2d");
+  x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";
+  x.drawImage(mc,0,0,res.width,res.height);
+  // contrast curve: keep soft edges but drop background haze
+  const id=x.getImageData(0,0,res.width,res.height),px=id.data;
+  for(let i=3;i<px.length;i+=4){const v=px[i]/255;px[i]=clamp((v-0.03)/0.94,0,1)*255;}
+  x.putImageData(id,0,0);
+  return res;
+}
+/* Flood-fill alpha for subjects on a uniform background (no model) */
+function floodAlpha(src,tolerance){
+  const work=scaled(src,1400),w=work.width,h=work.height;
   const x=work.getContext("2d"),img=x.getImageData(0,0,w,h),px=img.data;
-  // BFS layers from unmasked border inward, filling from known neighbours
-  const known=new Uint8Array(w*h),queue=[];
-  for(let p=0;p<w*h;p++)if(!mask[p])known[p]=1;
-  for(let p=0;p<w*h;p++){
-    if(!mask[p])continue;const cx=p%w,cy=(p/w)|0;
-    if((cx>0&&known[p-1])||(cx<w-1&&known[p+1])||(cy>0&&known[p-w])||(cy<h-1&&known[p+w]))queue.push(p);
+  let r=0,g=0,b=0,n=0;
+  const sample=i=>{r+=px[i];g+=px[i+1];b+=px[i+2];n++;};
+  for(let cx=0;cx<w;cx+=4){sample(cx*4);sample(((h-1)*w+cx)*4);}
+  for(let cy=0;cy<h;cy+=4){sample(cy*w*4);sample((cy*w+w-1)*4);}
+  r/=n;g/=n;b/=n;
+  const tol=tolerance*4.2,tol2=tol*tol;
+  const bg=new Uint8Array(w*h),stack=[];
+  const isBg=i=>{const dr=px[i]-r,dg=px[i+1]-g,db=px[i+2]-b;return dr*dr+dg*dg+db*db<tol2;};
+  for(let cx=0;cx<w;cx++){stack.push(cx,(h-1)*w+cx);}
+  for(let cy=0;cy<h;cy++){stack.push(cy*w,cy*w+w-1);}
+  while(stack.length){
+    const p=stack.pop();if(bg[p])continue;
+    if(!isBg(p*4))continue;
+    bg[p]=1;const cx=p%w,cy=(p/w)|0;
+    if(cx>0)stack.push(p-1);if(cx<w-1)stack.push(p+1);
+    if(cy>0)stack.push(p-w);if(cy<h-1)stack.push(p+w);
   }
-  let head=0;
-  while(head<queue.length){
-    const p=queue[head++];if(known[p])continue;
-    const cx=p%w,cy=(p/w)|0;let r=0,g=0,b=0,n=0;
-    const nb=[cx>0?p-1:-1,cx<w-1?p+1:-1,cy>0?p-w:-1,cy<h-1?p+w:-1];
-    for(const q of nb)if(q>=0&&known[q]){r+=px[q*4];g+=px[q*4+1];b+=px[q*4+2];n++;}
-    if(!n){queue.push(p);continue;}
-    px[p*4]=r/n;px[p*4+1]=g/n;px[p*4+2]=b/n;known[p]=1;
-    for(const q of nb)if(q>=0&&!known[q])queue.push(q);
-    if(head%60000===0)await nextFrame();
+  const mc=mkCanvas(w,h),mx=mc.getContext("2d"),md=mx.createImageData(w,h);
+  for(let p=0;p<w*h;p++){const i=p*4;md.data[i]=md.data[i+1]=md.data[i+2]=255;md.data[i+3]=bg[p]?0:255;}
+  mx.putImageData(md,0,0);
+  const out=mkCanvas(src.width,src.height),ox=out.getContext("2d");
+  ox.imageSmoothingEnabled=true;ox.imageSmoothingQuality="high";
+  try{ox.filter="blur(1.2px)";}catch(e){}
+  ox.drawImage(mc,0,0,out.width,out.height);
+  return out;
+}
+function applyAlpha(src,alpha,bgColor){
+  const out=mkCanvas(src.width,src.height),x=out.getContext("2d");
+  if(bgColor){x.fillStyle=bgColor;x.fillRect(0,0,out.width,out.height);}
+  const subj=cloneCanvas(src),sx=subj.getContext("2d");
+  sx.globalCompositeOperation="destination-in";sx.drawImage(alpha,0,0);
+  x.drawImage(subj,0,0);
+  return out;
+}
+
+/* ================= Tool 1: Background removal ================= */
+async function runBg(){
+  const mode=opts.bgMode||"ai";
+  setProgress(-1);
+  setStatus(mode==="product"?"جارٍ تحليل الخلفية الموحّدة وحذفها…":"جارٍ تحميل موديل التجزئة وتحليل الصورة…","info");
+  await nextFrame();
+  const alpha=mode==="product"?floodAlpha(srcCanvas,opts.bgTol||38):await isnetAlpha(srcCanvas,+(opts.bgRes||1024));
+  const bg=opts.bgOut==="white"?"#ffffff":opts.bgOut==="color"?(opts.bgcolor||"#2f7bf6"):null;
+  const out=applyAlpha(srcCanvas,alpha,bg);
+  showResult(out,bg?"تم! الخلفية استُبدلت باللون المختار. حمّل النتيجة الآن."
+    :"تم حذف الخلفية! حمّل الصورة PNG بخلفية شفافة جاهزة للتصميم.");
+}
+
+/* ================= Tool 2: ID photo ================= */
+const ID_SIZES={"4x6":[472,709],"35x45":[413,531],"5x5":[591,591]};
+function alphaBBox(alpha){
+  const w=alpha.width,h=alpha.height;
+  const d=alpha.getContext("2d",{willReadFrequently:true}).getImageData(0,0,w,h).data;
+  let x0=1e9,y0=1e9,x1=-1,y1=-1;
+  const step=Math.max(1,Math.floor(Math.max(w,h)/700));
+  for(let y=0;y<h;y+=step)for(let x=0;x<w;x+=step){
+    if(d[(y*w+x)*4+3]>40){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
   }
-  // gentle smoothing passes over filled area only
-  for(let pass=0;pass<3;pass++){
-    const copy=new Uint8ClampedArray(px);
-    for(let p=0;p<w*h;p++){
-      if(!mask[p])continue;const cx=p%w,cy=(p/w)|0;
-      if(cx===0||cy===0||cx===w-1||cy===h-1)continue;
-      for(let ch=0;ch<3;ch++)
-        px[p*4+ch]=(copy[p*4+ch]*2+copy[(p-1)*4+ch]+copy[(p+1)*4+ch]+copy[(p-w)*4+ch]+copy[(p+w)*4+ch])/6;
+  if(x1<0)return null;
+  return {x:x0,y:y0,w:x1-x0+1,h:y1-y0+1};
+}
+async function runId(){
+  setProgress(-1);setStatus("جارٍ عزل الوجه واستبدال الخلفية وتجهيز المقاس الرسمي…","info");
+  await nextFrame();
+  const alpha=await isnetAlpha(srcCanvas,1024);
+  const cut=applyAlpha(srcCanvas,alpha,null);
+  const bb=alphaBBox(alpha);
+  const [tw,th]=ID_SIZES[opts.idSize]||ID_SIZES["4x6"];
+  const out=mkCanvas(tw,th),x=out.getContext("2d");
+  x.fillStyle=opts.idBg;x.fillRect(0,0,tw,th);
+  const zoom=(opts.idZoom||100)/100;
+  let scale=bb?Math.min((tw*0.66)/bb.w,(th*0.8)/bb.h):Math.max(tw/cut.width,th/cut.height);
+  scale*=zoom;
+  const dw=cut.width*scale,dh=cut.height*scale;
+  const dx=bb?tw/2-(bb.x+bb.w/2)*scale:(tw-dw)/2;
+  const dy=bb?th*0.10-bb.y*scale+((opts.idY||0)/100)*th:(th-dh)*0.18;
+  x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";
+  x.drawImage(cut,dx,dy,dw,dh);
+  showResult(out,"صورتك الشخصية جاهزة بالمقاس الرسمي (300 نقطة/بوصة). حمّلها منفردة أو كوَرقة طباعة فيها 8 نسخ.");
+  const sheet=mkCanvas(1200,1800),sx=sheet.getContext("2d");
+  sx.fillStyle="#ffffff";sx.fillRect(0,0,1200,1800);
+  const cols=2,rows=4,gap=36;
+  const cw=(1200-gap*(cols+1))/cols,ch=(1800-gap*(rows+1))/rows;
+  const s=Math.min(cw/tw,ch/th),pw=tw*s,ph=th*s;
+  sx.strokeStyle="#b6c4d8";sx.lineWidth=2;sx.setLineDash([8,7]);
+  for(let rI=0;rI<rows;rI++)for(let cI=0;cI<cols;cI++){
+    const px=gap+cI*(cw+gap)+(cw-pw)/2,py=gap+rI*(ch+gap)+(ch-ph)/2;
+    sx.drawImage(out,px,py,pw,ph);sx.strokeRect(px-3,py-3,pw+6,ph+6);
+  }
+  extraCanvas=sheet;
+  extraBtn.textContent="تحميل ورقة طباعة (8 صور — 4×6 بوصة)";
+  extraBtn.classList.remove("hidden");
+}
+/* ================= Tool 3: Upscale (Real-ESRGAN x4v3) ================= */
+const ESR_T=128, ESR_PAD=16, ESR_CORE=96;
+function padEdges(src,pad){
+  const W=src.width,H=src.height,c=mkCanvas(W+2*pad,H+2*pad),x=c.getContext("2d");
+  x.drawImage(src,pad,pad);
+  x.drawImage(src,0,0,1,H,0,pad,pad,H);
+  x.drawImage(src,W-1,0,1,H,W+pad,pad,pad,H);
+  x.drawImage(src,0,0,W,1,pad,0,W,pad);
+  x.drawImage(src,0,H-1,W,1,pad,H+pad,W,pad);
+  x.drawImage(src,0,0,1,1,0,0,pad,pad);
+  x.drawImage(src,W-1,0,1,1,W+pad,0,pad,pad);
+  x.drawImage(src,0,H-1,1,1,0,H+pad,pad,pad);
+  x.drawImage(src,W-1,H-1,1,1,W+pad,H+pad,pad,pad);
+  return c;
+}
+function tileToCHW(ctx,x0,y0){
+  const d=ctx.getImageData(x0,y0,ESR_T,ESR_T).data,n=ESR_T*ESR_T,arr=new Float32Array(3*n);
+  for(let i=0,p=0;p<n;p++,i+=4){
+    arr[p]=d[i]/255;arr[n+p]=d[i+1]/255;arr[2*n+p]=d[i+2]/255;
+  }
+  return arr;
+}
+async function esrganUpscale(src,onProg){
+  const padded=padEdges(src,ESR_PAD),pc=padded.getContext("2d",{willReadFrequently:true});
+  const W=src.width,H=src.height;
+  const cols=Math.ceil(W/ESR_CORE),rows=Math.ceil(H/ESR_CORE),total=cols*rows;
+  const out=mkCanvas(W*4,H*4),ox=out.getContext("2d");
+  let done=0;
+  for(let ry=0;ry<rows;ry++){
+    for(let rx=0;rx<cols;rx++){
+      const x0=rx*ESR_CORE,y0=ry*ESR_CORE;
+      const arr=tileToCHW(pc,x0,y0);
+      const res=await runModel("esrgan",{image:f32(arr,[1,3,ESR_T,ESR_T])});
+      const t=res[Object.keys(res)[0]];
+      const d=t.data,side=t.dims[3];
+      const tc=mkCanvas(side,side),tx=tc.getContext("2d"),img=tx.createImageData(side,side),px=img.data;
+      for(let p=0;p<side*side;p++){
+        px[p*4]=clamp(d[p],0,1)*255;px[p*4+1]=clamp(d[side*side+p],0,1)*255;px[p*4+2]=clamp(d[2*side*side+p],0,1)*255;px[p*4+3]=255;
+      }
+      tx.putImageData(img,0,0);
+      ox.drawImage(tc,0,0,side,side,x0*4,y0*4,ESR_CORE*4,ESR_CORE*4);
+      done++;
+      if(onProg&&(done%2===0||done===total)){onProg(done/total);await nextFrame();}
     }
   }
-  x.putImageData(img,0,0);
+  return out;
+}
+function convolution(canvas,kernel,divisor){
+  const w=canvas.width,h=canvas.height,x=canvas.getContext("2d",{willReadFrequently:true});
+  const src=x.getImageData(0,0,w,h),out=x.createImageData(w,h);
+  const s=src.data,o=out.data,k=kernel;
+  for(let cy=0;cy<h;cy++)for(let cx=0;cx<w;cx++){
+    let r=0,g=0,b=0;
+    for(let ky=-1;ky<=1;ky++)for(let kx=-1;kx<=1;kx++){
+      const xx=clamp(cx+kx,0,w-1),yy=clamp(cy+ky,0,h-1),i=(yy*w+xx)*4,kw=k[(ky+1)*3+kx+1];
+      r+=s[i]*kw;g+=s[i+1]*kw;b+=s[i+2]*kw;
+    }
+    const i=(cy*w+cx)*4;
+    o[i]=clamp(r/divisor,0,255);o[i+1]=clamp(g/divisor,0,255);o[i+2]=clamp(b/divisor,0,255);o[i+3]=s[i+3];
+  }
+  x.putImageData(out,0,0);return canvas;
+}
+async function runEnhance(){
+  const factor=+opts.upFactor||2;
+  setProgress(0);
+  setStatus("جارٍ تحميل موديل التكبير ثم معالجة الصورة قطعة قطعة… (أول مرة فقط)","info");
+  await nextFrame();
+  const base=scaled(srcCanvas,768);
+  const up=await esrganUpscale(base,f=>{setProgress(Math.round(f*90));setStatus("جارٍ التكبير بموديل Real-ESRGAN: "+Math.round(f*100)+"٪","info");});
+  let cur=up;
+  if(factor===2)cur=resized(up,Math.round(up.width/2),Math.round(up.height/2));
+  setProgress(-1);setStatus("جارٍ تحسين الحدة والألوان…","info");await nextFrame();
+  const x=cur.getContext("2d",{willReadFrequently:true});
+  const col=(opts.enhColor||0)/100;
+  if(col>0){
+    const tmp=cloneCanvas(cur);
+    try{x.filter="contrast("+(1+0.18*col)+") saturate("+(1+0.3*col)+") brightness("+(1+0.03*col)+")";}catch(e){}
+    x.drawImage(tmp,0,0);try{x.filter="none";}catch(e){}
+  }
+  const sh=(opts.sharp||0)/100;
+  if(sh>0.02){const a=sh*1.4;convolution(cur,[0,-a,0,-a,1+4*a,-a,0,-a,0],1);}
+  showResult(cur,"تم التكبير إلى "+cur.width+"×"+cur.height+" بكسل بموديل Real-ESRGAN مع تحسين الحدة والألوان.");
+}
+/* ================= Tool 4: Erase (MI-GAN inpainting) ================= */
+async function runErase(){
+  const work=scaled(srcCanvas,1200),W=work.width,H=work.height;
+  const mw=paint.width,mh=paint.height;
+  const mx=paint.getContext("2d",{willReadFrequently:true}).getImageData(0,0,mw,mh).data;
+  let minX=1e9,minY=1e9,maxX=-1,maxY=-1,count=0;
+  for(let y=0;y<mh;y++)for(let x=0;x<mw;x++){
+    if(mx[(y*mw+x)*4+3]>30){count++;if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y;}
+  }
+  if(!count){setStatus("حدّد العنصر أولًا بالفرشاة الحمراء فوق الصورة، ثم اضغط التنفيذ.","err");return;}
+  if(count/(mw*mh)>0.75){setStatus("التحديد كبير جدًا (أكثر من 75% من الصورة). حدّد العنصر فقط.","err");return;}
+  const sx=W/mw,sy=H/mh;
+  let side=Math.max((maxX-minX+1)*sx,(maxY-minY+1)*sy)*2.0;
+  side=clamp(side,256,Math.min(W,H,768));
+  side=Math.max(64,Math.round(side/8)*8);
+  const cx=((minX+maxX)/2)*sx,cy=((minY+maxY)/2)*sy;
+  const x0=Math.round(clamp(cx-side/2,0,W-side)),y0=Math.round(clamp(cy-side/2,0,H-side));
+  setProgress(-1);setStatus("جارٍ تحميل موديل MI-GAN وملء المنطقة المحددة… (أول مرة فقط)","info");
+  await nextFrame();
+  const crop=mkCanvas(side,side),cctx=crop.getContext("2d",{willReadFrequently:true});
+  cctx.drawImage(work,x0,y0,side,side,0,0,side,side);
+  const cd=cctx.getImageData(0,0,side,side).data;
+  const N=side*side,img=new Uint8Array(3*N),msk=new Uint8Array(N);
+  for(let y=0;y<side;y++){
+    const my=Math.min(mh-1,Math.floor(y*mh/side));
+    for(let x=0;x<side;x++){
+      const mxi=Math.min(mw-1,Math.floor(x*mw/side));
+      const p=y*side+x,i=p*4;
+      img[p]=cd[i];img[N+p]=cd[i+1];img[2*N+p]=cd[i+2];
+      msk[p]=mx[(my*mw+mxi)*4+3]>30?255:0;
+    }
+  }
+  const out=await runModel("migan",{image:u8(img,[1,3,side,side]),mask:u8(msk,[1,1,side,side])});
+  const t=out[Object.keys(out)[0]],d=t.data,n=N;
+  const ic=mkCanvas(side,side),ictx=ic.getContext("2d"),imd=ictx.createImageData(side,side),ip=imd.data;
+  for(let p=0;p<n;p++){
+    ip[p*4]=d[p];ip[p*4+1]=d[n+p];ip[p*4+2]=d[2*n+p];ip[p*4+3]=255;
+  }
+  ictx.putImageData(imd,0,0);
+  const mf=mkCanvas(side,side),mfx=mf.getContext("2d");
+  mfx.fillStyle="#fff";mfx.fillRect(0,0,side,side);
+  mfx.globalCompositeOperation="destination-in";
+  try{mfx.filter="blur("+Math.max(2,side/160)+"px)";}catch(e){}
+  mfx.drawImage(paint,x0/sx,y0/sy,side/sx,side/sy,0,0,side,side);
+  const layer=mkCanvas(side,side),lx=layer.getContext("2d");
+  lx.drawImage(ic,0,0,side,side);
+  lx.globalCompositeOperation="destination-in";
+  lx.drawImage(mf,0,0);
+  const res=cloneCanvas(work);
+  res.getContext("2d").drawImage(layer,x0,y0);
   stage.classList.remove("painting");
-  showResult(work,"تم مسح العنصر! قارن قبل/بعد بالمنزلق، وإن أردت تعديل التحديد بدّل الأداة ثم عُد إليها.");
+  showResult(res,"تم مسح العنصر بموديل MI-GAN. قارن قبل/بعد بالمنزلق، ويمكنك التعديل ثم إعادة التنفيذ.");
 }
-
-/* ================= Tool 5: Colorize old photos ================= */
+/* ================= Tool 5: Colorize ================= */
+function labToRgb(L,A,B){
+  const fy=(L+16)/116,fx=fy+A/500,fz=fy-B/200;
+  const inv=t=>{const t3=t*t*t;return t3>0.008856?t3:(t-16/116)/7.787;};
+  const X=0.95047*inv(fx),Y=1.0*inv(fy),Z=1.08883*inv(fz);
+  let R=X*3.2406-Y*1.5372-Z*0.4986,G=-X*0.9689+Y*1.8758+Z*0.0415,Bc=X*0.0557-Y*0.2040+Z*1.0570;
+  const g=c=>c>0.0031308?1.055*Math.pow(Math.min(1,Math.max(0,c)),1/2.4)-0.055:12.92*c;
+  return [g(R)*255,g(G)*255,g(Bc)*255];
+}
 async function runColorize(){
-  setProgress(-1);setStatus("جارٍ تلوين الصورة بدرجات دافئة…","info");await nextFrame();
-  const work=scaled(srcCanvas,1800),w=work.width,h=work.height,x=work.getContext("2d");
-  const img=x.getImageData(0,0,w,h),px=img.data;
-  const warm=(opts.warmth??60)/100,sat=(opts.sat??55)/100,con=(opts.colContrast??35)/100;
-  // luminance gradient stops: shadow -> mid(brown/skin) -> highlight(cream)
-  const stops=[
-    [0,   38+30*warm, 34, 52-22*warm],
-    [0.35,120+55*warm,82, 62-18*warm],
-    [0.62,205+35*warm,150,108-25*warm],
-    [0.85,242,205+20*warm,168],
-    [1,   255,244,228]
-  ];
-  const lut=new Float32Array(256*3);
-  for(let v=0;v<256;v++){
-    let t=v/255;t=clamp((t-0.5)*(1+0.35*con)+0.5,0,1);
-    let a=stops[0],b=stops[stops.length-1];
-    for(let s=0;s<stops.length-1;s++)if(t>=stops[s][0]&&t<=stops[s+1][0]){a=stops[s];b=stops[s+1];break;}
-    const f=(t-a[0])/Math.max(0.0001,b[0]-a[0]);
-    for(let ch=0;ch<3;ch++)lut[v*3+ch]=a[ch+1]+(b[ch+1]-a[ch+1])*f;
+  setProgress(-1);setStatus("جارٍ تحميل موديل التلوين… (أول مرة فقط)","info");
+  await nextFrame();
+  const work=scaled(srcCanvas,1400),W=work.width,H=work.height;
+  const g=resized(work,256,256);
+  const gd=g.getContext("2d",{willReadFrequently:true}).getImageData(0,0,256,256).data;
+  const lin=new Float32Array(65536);
+  for(let p=0;p<65536;p++){const i=p*4;lin[p]=(0.299*gd[i]+0.587*gd[i+1]+0.114*gd[i+2])/50-1;}
+  const res=await runModel("colorizer",{L:f32(lin,[1,1,256,256])});
+  const t=res.ab||res[Object.keys(res)[0]];
+  const A=t.data,N=65536;
+  const ca=mkCanvas(256,256),cb=mkCanvas(256,256);
+  const ax=ca.getContext("2d"),bx=cb.getContext("2d");
+  const ia=ax.createImageData(256,256),ib=bx.createImageData(256,256);
+  for(let p=0;p<N;p++){
+    const av=clamp(A[p],-110,110),bv=clamp(A[N+p],-110,110);
+    const va=clamp(av+128,0,255),vb=clamp(bv+128,0,255);
+    ia.data[p*4]=ia.data[p*4+1]=ia.data[p*4+2]=va;ia.data[p*4+3]=255;
+    ib.data[p*4]=ib.data[p*4+1]=ib.data[p*4+2]=vb;ib.data[p*4+3]=255;
   }
-  const mix=0.25+0.75*sat; // how strongly to apply colour
+  ax.putImageData(ia,0,0);bx.putImageData(ib,0,0);
+  const ua=mkCanvas(W,H),ub=mkCanvas(W,H);
+  const uax=ua.getContext("2d"),ubx=ub.getContext("2d");
+  uax.imageSmoothingEnabled=true;uax.imageSmoothingQuality="high";uax.drawImage(ca,0,0,W,H);
+  ubx.imageSmoothingEnabled=true;ubx.imageSmoothingQuality="high";ubx.drawImage(cb,0,0,W,H);
+  const aD=uax.getImageData(0,0,W,H).data,bD=ubx.getImageData(0,0,W,H).data;
+  const wctx=work.getContext("2d",{willReadFrequently:true});
+  const img=wctx.getImageData(0,0,W,H),px=img.data;
+  const sat=(opts.sat??60)/100, warm=(opts.warmth??55)/100, con=(opts.colContrast??35)/100;
+  const cf=0.25+0.95*sat, warmB=(warm-0.5)*22, contrast=1+0.4*con;
   for(let i=0;i<px.length;i+=4){
-    const lum=Math.round(0.299*px[i]+0.587*px[i+1]+0.114*px[i+2]);
-    for(let ch=0;ch<3;ch++)px[i+ch]=clamp(lum+(lut[lum*3+ch]-lum)*mix,0,255);
+    let L=0.299*px[i]+0.587*px[i+1]+0.114*px[i+2];
+    L=clamp((L-128)*contrast+128,0,255);
+    const a=(aD[i]-128)*cf, b=(bD[i]-128)*cf+warmB;
+    const rgb=labToRgb(L*100/255,a,b);
+    px[i]=rgb[0];px[i+1]=rgb[1];px[i+2]=rgb[2];
   }
-  x.putImageData(img,0,0);
-  showResult(work,"تم التلوين! جرّب تعديل الدفء والتشبع إن أردت إحساسًا مختلفًا، ثم حمّل النتيجة.");
+  wctx.putImageData(img,0,0);
+  showResult(work,"تم التلوين! عدّل قوة التلوين والدفء إن أردت نتيجة أكثر طبيعية، ثم حمّل الصورة.");
 }
-
 /* ================= Tool 6: Cartoon / anime ================= */
 async function runCartoon(){
   setProgress(-1);setStatus("جارٍ تحويل الصورة إلى رسم "+(opts.cartStyle==="anime"?"أنمي":"كرتوني")+"…","info");
   await nextFrame();
   let work=scaled(srcCanvas,1400);
-  // smoothing passes (down/up) to flatten colour areas
   for(let i=0;i<2;i++){
     const half=scaled(work,Math.max(60,work.width/2));
     const back=mkCanvas(work.width,work.height),bx=back.getContext("2d");
     bx.imageSmoothingEnabled=true;bx.imageSmoothingQuality="high";
     bx.drawImage(half,0,0,back.width,back.height);work=back;
   }
-  const w=work.width,h=work.height,x=work.getContext("2d");
+  const w=work.width,h=work.height,x=work.getContext("2d",{willReadFrequently:true});
   const img=x.getImageData(0,0,w,h),px=img.data;
   const levels=opts.levels||6,step=255/(levels-1);
   const satBoost=opts.cartStyle==="anime"?1.45:1.25;
@@ -860,7 +1079,6 @@ async function runCartoon(){
       px[i+ch]=v;
     }
   }
-  // Sobel edges
   const edgeStrength=(opts.edge??60)/100;
   if(edgeStrength>0.02){
     const thr=140-105*edgeStrength,out=new Uint8ClampedArray(px);
@@ -896,7 +1114,7 @@ async function runOcr(){
   if(opts.ocrPrep==="1"){
     if(work.width<1200){const up=mkCanvas(work.width*2,work.height*2),ux=up.getContext("2d");
       ux.imageSmoothingEnabled=true;ux.imageSmoothingQuality="high";ux.drawImage(work,0,0,up.width,up.height);work=up;}
-    const x=work.getContext("2d"),img=x.getImageData(0,0,work.width,work.height),px=img.data;
+    const x=work.getContext("2d",{willReadFrequently:true}),img=x.getImageData(0,0,work.width,work.height),px=img.data;
     for(let i=0;i<px.length;i+=4){
       let lum=0.299*px[i]+0.587*px[i+1]+0.114*px[i+2];
       lum=clamp((lum-128)*1.35+128,0,255);
@@ -917,11 +1135,11 @@ async function runOcr(){
   ocrResult=(data.text||"").trim();
   $("#ocrBox").classList.remove("hidden");
   $("#ocrText").value=ocrResult;
-  resultCanvas=work; // enables download handling switch below
+  resultCanvas=work;
   dlBtn.disabled=!ocrResult;
   setProgress(null);
   if(ocrResult){
-    setStatus("تم استخراج النص بنجاح! انسخه من المربع أسفل الصورة أو حمّله كملف نصي.","ok");
+    setStatus("تم استخراج النص! انسخه من المربع أسفل الصورة أو حمّله كملف نصي.","ok");
     extraBtn.textContent="نسخ النص";
     extraBtn.classList.remove("hidden");
   }else{
@@ -939,7 +1157,8 @@ runBtn.addEventListener("click",async()=>{
   try{await RUNNERS[tool]();}
   catch(e){
     console.error(e);setProgress(null);
-    setStatus("حدث خطأ أثناء المعالجة. تأكد من اتصال الإنترنت (لتحميل النموذج أول مرة) وجرّب صورة أخرى أو أداة أخرى.","err");
+    const msg=String(e&&e.message||e);
+    setStatus("تعذّر إكمال المعالجة ("+(msg.length>60?msg.slice(0,60):msg)+"). تأكد من اتصال الإنترنت لتحميل الموديل أول مرة، أو جرّب صورة أصغر.","err");
   }finally{busy(false,toolById(tool).run);}
 });
 function clearResultKeepOcr(){
@@ -977,6 +1196,8 @@ extraBtn.addEventListener("click",async()=>{
 /* ================= Init ================= */
 renderToolGrid();
 selectTool("bg",false);
+detectGPU().then(g=>{window.__almGPU=g;});
+
 </script>
 </body>
 </html>
